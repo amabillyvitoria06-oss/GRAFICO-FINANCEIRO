@@ -50,6 +50,12 @@
     border-radius: 9px;
     padding: 11px 16px;
     cursor: pointer;
+    margin-top: 12px;
+  }
+  .saved {
+    font-size: 12px;
+    color: #8c7a9b;
+    margin-top: 12px;
   }
 </style>
 </head>
@@ -66,9 +72,9 @@
 
   <canvas id="myChart"></canvas>
 
-  <p style="font-size:12px;color:#999">
-    Os valores são atualizados automaticamente.
-  </p>
+  <div class="saved" id="saved">Dados salvos automaticamente ♡</div>
+
+  <button onclick="resetData()">Limpar valores</button>
 </div>
 
 <script>
@@ -88,15 +94,31 @@ const colors = [
   "#E8D39D"
 ];
 
+const STORAGE_KEY = "financialPlannerData";
+
 const categories = document.getElementById("categories");
 
+// Recuperar dados salvos
+function loadData() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
+const savedData = loadData();
+
+// Criar campos
 names.forEach((name, i) => {
   categories.innerHTML += `
     <div class="item">
       <label>${name}</label>
       <input type="number" min="0" step="0.01"
         placeholder="R$ 0,00"
-        id="value${i}" oninput="updateChart()">
+        id="value${i}"
+        value="${savedData[i] ?? ""}"
+        oninput="updateChart()">
     </div>
   `;
 });
@@ -119,15 +141,36 @@ const chart = new Chart(ctx, {
     plugins: {
       legend: {
         position: "bottom"
+      },
+      tooltip: {
+        callbacks: {
+          label: function(context) {
+            const value = context.raw || 0;
+            return context.label + ": " +
+              value.toLocaleString("pt-BR", {
+                style: "currency",
+                currency: "BRL"
+              });
+          }
+        }
       }
     }
   }
 });
 
+// Atualizar e salvar
 function updateChart() {
   let values = names.map((_, i) => {
     return Number(document.getElementById("value" + i).value) || 0;
   });
+
+  // Salvar no navegador
+  const dataToSave = {};
+  values.forEach((value, i) => {
+    dataToSave[i] = document.getElementById("value" + i).value;
+  });
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
 
   const total = values.reduce((a, b) => a + b, 0);
 
@@ -139,7 +182,24 @@ function updateChart() {
 
   chart.data.datasets[0].data = values;
   chart.update();
+
+  document.getElementById("saved").textContent =
+    "Salvo automaticamente ♡";
 }
+
+// Limpar
+function resetData() {
+  if (confirm("Deseja realmente apagar todos os valores?")) {
+    localStorage.removeItem(STORAGE_KEY);
+    names.forEach((_, i) => {
+      document.getElementById("value" + i).value = "";
+    });
+    updateChart();
+  }
+}
+
+// Mostrar dados previamente salvos
+updateChart();
 </script>
 </body>
 </html>

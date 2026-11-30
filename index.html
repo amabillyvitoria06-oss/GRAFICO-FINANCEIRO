@@ -1,279 +1,955 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Financial Planner</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Financial Planner</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<style>
-  body {
-    font-family: Arial, sans-serif;
-    background: #faf7fc;
-    color: #554b60;
-    padding: 20px;
-  }
+  <style>
+    :root {
+      --bg: #faf7fc;
+      --card: #ffffff;
+      --text: #554b60;
+      --muted: #9b91a5;
+      --pink: #e9b8d0;
+      --lilac: #c9b8e8;
+      --blue: #b9d5e8;
+      --purple: #a995cf;
+      --border: #eee7f2;
+      --green: #9bbfa9;
+      --red: #d99baf;
+    }
 
-  .container {
-    max-width: 650px;
-    margin: auto;
-    background: white;
-    padding: 24px;
-    border-radius: 18px;
-    box-shadow: 0 4px 18px #ddd3e5;
-  }
+    * {
+      box-sizing: border-box;
+    }
 
-  h2 {
-    color: #9476ad;
-  }
+    body {
+      margin: 0;
+      padding: 28px 16px;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
 
-  .item {
-    display: grid;
-    grid-template-columns: 1fr 120px;
-    gap: 12px;
-    align-items: center;
-    margin: 12px 0;
-  }
+    .container {
+      max-width: 1100px;
+      margin: auto;
+    }
 
-  input {
-    padding: 10px;
-    border: 1px solid #dfd3e8;
-    border-radius: 9px;
-    width: 100%;
-    box-sizing: border-box;
-  }
+    header {
+      margin-bottom: 28px;
+    }
 
-  .total {
-    background: #f3edf8;
-    padding: 14px;
-    border-radius: 12px;
-    margin: 18px 0;
-    font-weight: bold;
-  }
+    header h1 {
+      font-size: 30px;
+      margin-bottom: 6px;
+    }
 
-  canvas {
-    max-height: 350px;
-  }
+    header p {
+      color: var(--muted);
+      margin: 0;
+    }
 
-  button {
-    background: #a88bbb;
-    color: white;
-    border: 0;
-    border-radius: 9px;
-    padding: 11px 16px;
-    cursor: pointer;
-    margin-top: 12px;
-  }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
 
-  .saved {
-    font-size: 12px;
-    color: #8c7a9b;
-    margin-top: 12px;
-  }
-</style>
+    select, input, button {
+      font: inherit;
+    }
+
+    select, input {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      background: white;
+      color: var(--text);
+      width: 100%;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--lilac);
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    button:hover {
+      opacity: .82;
+      transform: translateY(-1px);
+    }
+
+    .view-button {
+      background: #eee8f7;
+      color: var(--text);
+    }
+
+    .view-button.active {
+      background: var(--purple);
+      color: white;
+    }
+
+    .month-navigation {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 9px;
+      margin-bottom: 25px;
+    }
+
+    .month-button {
+      background: white;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .month-button.active {
+      background: var(--pink);
+      border-color: var(--pink);
+      color: white;
+    }
+
+    .section-title {
+      font-size: 21px;
+      margin: 20px 0 15px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 22px;
+    }
+
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .summary-card p {
+      color: var(--muted);
+      margin: 0 0 10px;
+      font-size: 14px;
+    }
+
+    .summary-card h2 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .pink-card { border-top: 4px solid var(--pink); }
+    .lilac-card { border-top: 4px solid var(--lilac); }
+    .blue-card { border-top: 4px solid var(--blue); }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      min-width: 0;
+    }
+
+    .panel h3 {
+      margin-top: 0;
+      font-size: 17px;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 280px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .add-button {
+      width: 100%;
+      background: var(--purple);
+      color: white;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+
+    .transaction {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .transaction:last-child {
+      border-bottom: none;
+    }
+
+    .transaction-info strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .transaction-info small {
+      color: var(--muted);
+    }
+
+    .transaction-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
+    }
+
+    .transaction-value {
+      font-weight: bold;
+    }
+
+    .delete-button {
+      padding: 7px 10px;
+      background: #f9e8ee;
+      color: #a45e77;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 25px 5px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .year-chart {
+      height: 350px;
+    }
+
+    .year-months {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .year-month-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+    }
+
+    .year-month-card strong {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .year-month-card span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 30px;
+    }
+
+    @media (max-width: 700px) {
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .month-navigation {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .year-months {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      header h1 {
+        font-size: 25px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .full {
+        grid-column: auto;
+      }
+
+      .year-months {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 
 <body>
-
 <div class="container">
 
-  <h2>♡ Financial Planner</h2>
+  <header>
+    <h1>♡ Financial Planner</h1>
+    <p>Organize seu dinheiro, acompanhe seus gastos e planeje seus objetivos.</p>
+  </header>
 
-  <p>
-    Atualize seus gastos e acompanhe sua distribuição financeira.
+  <div class="topbar">
+    <div>
+      <label for="yearSelect">Ano do planejamento</label>
+      <select id="yearSelect" style="width:150px;"></select>
+    </div>
+
+    <div style="display:flex; gap:8px;">
+      <button class="view-button active" id="monthlyButton">
+        Visão mensal
+      </button>
+      <button class="view-button" id="annualButton">
+        Visão anual
+      </button>
+    </div>
+  </div>
+
+  <div id="monthlyView">
+
+    <div class="month-navigation" id="monthNavigation"></div>
+
+    <h2 class="section-title" id="monthTitle">Janeiro</h2>
+
+    <div class="cards">
+      <div class="summary-card pink-card">
+        <p>Total de gastos</p>
+        <h2 id="monthlyExpenses">R$ 0,00</h2>
+      </div>
+
+      <div class="summary-card lilac-card">
+        <p>Total investido</p>
+        <h2 id="monthlyInvestments">R$ 0,00</h2>
+      </div>
+
+      <div class="summary-card blue-card">
+        <p>Movimentações</p>
+        <h2 id="monthlyCount">0</h2>
+      </div>
+    </div>
+
+    <div class="content-grid">
+
+      <section class="panel">
+        <h3>Adicionar movimentação</h3>
+
+        <form id="transactionForm">
+          <div class="form-grid">
+
+            <div class="field full">
+              <label for="description">Descrição</label>
+              <input
+                id="description"
+                type="text"
+                placeholder="Ex.: Cinema, maquiagem, curso..."
+                required
+              >
+            </div>
+
+            <div class="field">
+              <label for="category">Categoria</label>
+              <select id="category" required>
+                <option value="Passeios">Passeios</option>
+                <option value="Roupa e maquiagem">Roupa e maquiagem</option>
+                <option value="Estudos">Estudos</option>
+                <option value="Investimento">Investimento</option>
+                <option value="Conta fixa">Conta fixa</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="value">Valor (R$)</label>
+              <input
+                id="value"
+                type="number"
+                min="0.01"
+                step="0.01"
+                placeholder="0,00"
+                required
+              >
+            </div>
+
+            <div class="field full">
+              <label for="date">Data</label>
+              <input id="date" type="date" required>
+            </div>
+
+          </div>
+
+          <button class="add-button" type="submit">
+            + Adicionar movimentação
+          </button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h3>Gastos por categoria</h3>
+        <div class="chart-container">
+          <canvas id="monthlyChart"></canvas>
+        </div>
+      </section>
+
+    </div>
+
+    <section class="panel">
+      <h3>Histórico de movimentações</h3>
+      <div id="transactionList"></div>
+    </section>
+
+  </div>
+
+  <div id="annualView" class="hidden">
+
+    <h2 class="section-title">Resumo do ano</h2>
+
+    <div class="cards">
+      <div class="summary-card pink-card">
+        <p>Total de gastos no ano</p>
+        <h2 id="annualExpenses">R$ 0,00</h2>
+      </div>
+
+      <div class="summary-card lilac-card">
+        <p>Total investido no ano</p>
+        <h2 id="annualInvestments">R$ 0,00</h2>
+      </div>
+
+      <div class="summary-card blue-card">
+        <p>Média mensal de gastos</p>
+        <h2 id="annualAverage">R$ 0,00</h2>
+      </div>
+    </div>
+
+    <section class="panel">
+      <h3>Gastos ao longo dos meses</h3>
+      <div class="chart-container year-chart">
+        <canvas id="annualChart"></canvas>
+      </div>
+    </section>
+
+    <h3 class="section-title">Resumo de cada mês</h3>
+    <div class="year-months" id="yearMonths"></div>
+
+  </div>
+
+  <p class="footer-note">
+    Seu planejamento financeiro ♡
   </p>
-
-  <div id="categories"></div>
-
-  <div class="total">
-    Total: <span id="total">R$ 0,00</span>
-  </div>
-
-  <canvas id="myChart"></canvas>
-
-  <div class="saved" id="saved">
-    Dados salvos automaticamente ♡
-  </div>
-
-  <button onclick="resetData()">
-    Limpar valores
-  </button>
 
 </div>
 
 <script>
+  const months = [
+    "Janeiro", "Fevereiro", "Março",
+    "Abril", "Maio", "Junho",
+    "Julho", "Agosto", "Setembro",
+    "Outubro", "Novembro", "Dezembro"
+  ];
 
-const names = [
-  "Passeios",
-  "Roupa e maquiagem",
-  "Estudos",
-  "Investimento",
-  "Conta fixa"
-];
+  const categories = [
+    "Passeios",
+    "Roupa e maquiagem",
+    "Estudos",
+    "Investimento",
+    "Conta fixa"
+  ];
 
-const colors = [
-  "#E8B8C8",
-  "#C8B8E8",
-  "#A9C7E8",
-  "#A9D8C5",
-  "#E8D39D"
-];
+  const chartColors = [
+    "#e9b8d0",
+    "#c9b8e8",
+    "#b9d5e8",
+    "#a995cf",
+    "#ead6a8"
+  ];
 
-const STORAGE_KEY = "financialPlannerData";
+  const storageKey = "financialPlannerTransactions";
 
-const categories = document.getElementById("categories");
-
-// Recuperar dados salvos
-function loadData() {
-  try {
-    return JSON.parse(
-      localStorage.getItem(STORAGE_KEY)
-    ) || {};
-  } catch {
-    return {};
-  }
-}
-
-const savedData = loadData();
-
-// Criar campos
-names.forEach((name, i) => {
-
-  categories.innerHTML += `
-    <div class="item">
-      <label>${name}</label>
-
-      <input
-        type="number"
-        min="0"
-        step="0.01"
-        placeholder="R$ 0,00"
-        id="value${i}"
-        value="${savedData[i] ?? ""}"
-        oninput="updateChart()"
-      >
-    </div>
-  `;
-
-});
-
-// Criar gráfico
-const ctx = document.getElementById("myChart");
-
-const chart = new Chart(ctx, {
-
-  type: "pie",
-
-  data: {
-    labels: names,
-
-    datasets: [{
-      data: [0, 0, 0, 0, 0],
-      backgroundColor: colors,
-      borderWidth: 2,
-      borderColor: "#ffffff"
-    }]
-  },
-
-  options: {
-    responsive: true,
-
-    plugins: {
-      legend: {
-        position: "bottom"
-      },
-
-      tooltip: {
-        callbacks: {
-          label: function(context) {
-
-            const value = context.raw || 0;
-
-            return context.label + ": " +
-              value.toLocaleString("pt-BR", {
-                style: "currency",
-                currency: "BRL"
-              });
-
-          }
-        }
-      }
-    }
-  }
-
-});
-
-// Atualizar e salvar
-function updateChart() {
-
-  let values = names.map((_, i) => {
-
-    return Number(
-      document.getElementById("value" + i).value
-    ) || 0;
-
-  });
-
-  // Salvar no navegador
-  const dataToSave = {};
-
-  values.forEach((value, i) => {
-
-    dataToSave[i] =
-      document.getElementById("value" + i).value;
-
-  });
-
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify(dataToSave)
+  let transactions = JSON.parse(
+    localStorage.getItem(storageKey) || "[]"
   );
 
-  // Calcular total
-  const total = values.reduce(
-    (a, b) => a + b, 0
-  );
+  let selectedMonth = new Date().getMonth();
+  let selectedYear = new Date().getFullYear();
 
-  document.getElementById("total").textContent =
-    total.toLocaleString("pt-BR", {
+  let monthlyChart = null;
+  let annualChart = null;
+
+  const money = value =>
+    Number(value).toLocaleString("pt-BR", {
       style: "currency",
       currency: "BRL"
     });
 
-  // Atualizar gráfico
-  chart.data.datasets[0].data = values;
-  chart.update();
-
-  document.getElementById("saved").textContent =
-    "Salvo automaticamente ♡";
-
-}
-
-// Limpar valores
-function resetData() {
-
-  if (
-    confirm("Deseja realmente apagar todos os valores?")
-  ) {
-
-    localStorage.removeItem(STORAGE_KEY);
-
-    names.forEach((_, i) => {
-
-      document.getElementById("value" + i).value = "";
-
-    });
-
-    updateChart();
-
+  function saveData() {
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify(transactions)
+    );
   }
 
-}
+  function getMonthTransactions(month, year) {
+    return transactions.filter(item => {
+      const date = new Date(item.date + "T12:00:00");
 
-// Carregar dados anteriores
-updateChart();
+      return (
+        date.getMonth() === month &&
+        date.getFullYear() === year
+      );
+    });
+  }
 
+  function getAnnualTransactions(year) {
+    return transactions.filter(item => {
+      const date = new Date(item.date + "T12:00:00");
+      return date.getFullYear() === year;
+    });
+  }
+
+  function getTotal(items, category = null) {
+    return items
+      .filter(item => !category || item.category === category)
+      .reduce((sum, item) => sum + Number(item.value), 0);
+  }
+
+  function initializeYears() {
+    const select = document.getElementById("yearSelect");
+    const currentYear = new Date().getFullYear();
+
+    const years = new Set([
+      currentYear - 1,
+      currentYear,
+      currentYear + 1,
+      selectedYear
+    ]);
+
+    transactions.forEach(item => {
+      years.add(new Date(item.date + "T12:00:00").getFullYear());
+    });
+
+    select.innerHTML = "";
+
+    [...years].sort((a, b) => a - b).forEach(year => {
+      const option = document.createElement("option");
+      option.value = year;
+      option.textContent = year;
+      select.appendChild(option);
+    });
+
+    select.value = selectedYear;
+  }
+
+  function createMonthButtons() {
+    const navigation = document.getElementById("monthNavigation");
+    navigation.innerHTML = "";
+
+    months.forEach((month, index) => {
+      const button = document.createElement("button");
+
+      button.className =
+        "month-button" +
+        (index === selectedMonth ? " active" : "");
+
+      button.textContent = month;
+
+      button.addEventListener("click", () => {
+        selectedMonth = index;
+        renderMonthlyView();
+      });
+
+      navigation.appendChild(button);
+    });
+  }
+
+  function renderMonthlyView() {
+    document.getElementById("monthTitle").textContent =
+      months[selectedMonth] + " de " + selectedYear;
+
+    createMonthButtons();
+
+    const items = getMonthTransactions(
+      selectedMonth,
+      selectedYear
+    );
+
+    const expenses = items.filter(
+      item => item.category !== "Investimento"
+    );
+
+    const investments = getTotal(items, "Investimento");
+
+    document.getElementById("monthlyExpenses").textContent =
+      money(getTotal(expenses));
+
+    document.getElementById("monthlyInvestments").textContent =
+      money(investments);
+
+    document.getElementById("monthlyCount").textContent =
+      items.length;
+
+    renderMonthlyChart(items);
+    renderTransactionList(items);
+  }
+
+  function renderMonthlyChart(items) {
+    const totals = categories.map(category =>
+      getTotal(items, category)
+    );
+
+    if (monthlyChart) {
+      monthlyChart.destroy();
+    }
+
+    monthlyChart = new Chart(
+      document.getElementById("monthlyChart"),
+      {
+        type: "doughnut",
+        data: {
+          labels: categories,
+          datasets: [{
+            data: totals,
+            backgroundColor: chartColors,
+            borderWidth: 2,
+            borderColor: "#ffffff"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: {
+                color: "#554b60",
+                padding: 16
+              }
+            }
+          }
+        }
+      }
+    );
+  }
+
+  function renderTransactionList(items) {
+    const list = document.getElementById("transactionList");
+    list.innerHTML = "";
+
+    if (items.length === 0) {
+      list.innerHTML =
+        '<p class="empty">Nenhuma movimentação neste mês ainda ♡</p>';
+      return;
+    }
+
+    const sorted = [...items].sort(
+      (a, b) => b.date.localeCompare(a.date)
+    );
+
+    sorted.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "transaction";
+
+      const info = document.createElement("div");
+      info.className = "transaction-info";
+
+      const description = document.createElement("strong");
+      description.textContent = item.description;
+
+      const details = document.createElement("small");
+      const [year, month, day] = item.date.split("-");
+      details.textContent =
+        `${item.category} • ${day}/${month}/${year}`;
+
+      info.append(description, details);
+
+      const right = document.createElement("div");
+      right.className = "transaction-right";
+
+      const amount = document.createElement("span");
+      amount.className = "transaction-value";
+      amount.textContent = money(item.value);
+
+      const remove = document.createElement("button");
+      remove.className = "delete-button";
+      remove.textContent = "Excluir";
+
+      remove.addEventListener("click", () => {
+        if (confirm("Deseja excluir esta movimentação?")) {
+          transactions = transactions.filter(
+            transaction => transaction.id !== item.id
+          );
+
+          saveData();
+          renderMonthlyView();
+        }
+      });
+
+      right.append(amount, remove);
+      row.append(info, right);
+      list.appendChild(row);
+    });
+  }
+
+  function renderAnnualView() {
+    const items = getAnnualTransactions(selectedYear);
+
+    const expenses = items.filter(
+      item => item.category !== "Investimento"
+    );
+
+    const investments = getTotal(items, "Investimento");
+
+    const totalExpenses = getTotal(expenses);
+
+    document.getElementById("annualExpenses").textContent =
+      money(totalExpenses);
+
+    document.getElementById("annualInvestments").textContent =
+      money(investments);
+
+    document.getElementById("annualAverage").textContent =
+      money(totalExpenses / 12);
+
+    renderAnnualChart();
+    renderYearMonthCards();
+  }
+
+  function renderAnnualChart() {
+    const monthlyTotals = months.map((month, index) => {
+      const items = getMonthTransactions(index, selectedYear);
+
+      return getTotal(
+        items.filter(item => item.category !== "Investimento")
+      );
+    });
+
+    if (annualChart) {
+      annualChart.destroy();
+    }
+
+    annualChart = new Chart(
+      document.getElementById("annualChart"),
+      {
+        type: "bar",
+        data: {
+          labels: months,
+          datasets: [{
+            label: "Gastos",
+            data: monthlyTotals,
+            backgroundColor: "#c9b8e8",
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: value =>
+                  "R$ " + Number(value).toLocaleString("pt-BR")
+              }
+            }
+          }
+        }
+      }
+    );
+  }
+
+  function renderYearMonthCards() {
+    const container = document.getElementById("yearMonths");
+    container.innerHTML = "";
+
+    months.forEach((month, index) => {
+      const items = getMonthTransactions(index, selectedYear);
+
+      const expenses = items.filter(
+        item => item.category !== "Investimento"
+      );
+
+      const investments = getTotal(items, "Investimento");
+
+      const card = document.createElement("div");
+      card.className = "year-month-card";
+
+      const title = document.createElement("strong");
+      title.textContent = month;
+
+      const expenseText = document.createElement("span");
+      expenseText.textContent =
+        "Gastos: " + money(getTotal(expenses));
+
+      const investmentText = document.createElement("span");
+      investmentText.style.display = "block";
+      investmentText.textContent =
+        "Investido: " + money(investments);
+
+      card.append(title, expenseText, investmentText);
+
+      card.addEventListener("click", () => {
+        selectedMonth = index;
+        showMonthlyView();
+      });
+
+      card.style.cursor = "pointer";
+      container.appendChild(card);
+    });
+  }
+
+  function showMonthlyView() {
+    document.getElementById("monthlyView").classList.remove("hidden");
+    document.getElementById("annualView").classList.add("hidden");
+
+    document.getElementById("monthlyButton").classList.add("active");
+    document.getElementById("annualButton").classList.remove("active");
+
+    renderMonthlyView();
+  }
+
+  function showAnnualView() {
+    document.getElementById("monthlyView").classList.add("hidden");
+    document.getElementById("annualView").classList.remove("hidden");
+
+    document.getElementById("monthlyButton").classList.remove("active");
+    document.getElementById("annualButton").classList.add("active");
+
+    renderAnnualView();
+  }
+
+  document.getElementById("transactionForm").addEventListener(
+    "submit",
+    function(event) {
+      event.preventDefault();
+
+      const description =
+        document.getElementById("description").value.trim();
+
+      const category =
+        document.getElementById("category").value;
+
+      const value =
+        Number(document.getElementById("value").value);
+
+      const date =
+        document.getElementById("date").value;
+
+      if (!description || !date || !Number.isFinite(value) || value <= 0) {
+        alert("Preencha todos os campos corretamente.");
+        return;
+      }
+
+      const dateObject = new Date(date + "T12:00:00");
+
+      if (
+        dateObject.getMonth() !== selectedMonth ||
+        dateObject.getFullYear() !== selectedYear
+      ) {
+        alert("A data precisa pertencer ao mês que está selecionado.");
+        return;
+      }
+
+      transactions.push({
+        id: Date.now().toString() + Math.random().toString(16).slice(2),
+        description,
+        category,
+        value,
+        date
+      });
+
+      saveData();
+
+      this.reset();
+      document.getElementById("date").value =
+        `${selectedYear}-${String(selectedMonth + 1).padStart(2, "0")}-01`;
+
+      renderMonthlyView();
+    }
+  );
+
+  document.getElementById("yearSelect").addEventListener(
+    "change",
+    function() {
+      selectedYear = Number(this.value);
+
+      if (document.getElementById("annualView").classList.contains("hidden")) {
+        renderMonthlyView();
+      } else {
+        renderAnnualView();
+      }
+
+      document.getElementById("date").value =
+        `${selectedYear}-${String(selectedMonth + 1).padStart(2, "0")}-01`;
+    }
+  );
+
+  document.getElementById("monthlyButton").addEventListener(
+    "click",
+    showMonthlyView
+  );
+
+  document.getElementById("annualButton").addEventListener(
+    "click",
+    showAnnualView
+  );
+
+  document.getElementById("date").value =
+    `${selectedYear}-${String(selectedMonth + 1).padStart(2, "0")}-01`;
+
+  initializeYears();
+  renderMonthlyView();
 </script>
-
 </body>
 </html>

@@ -1,1 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Financial Planner</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #faf7fc;
+    color: #554b60;
+    padding: 20px;
+  }
+  .container {
+    max-width: 650px;
+    margin: auto;
+    background: white;
+    padding: 24px;
+    border-radius: 18px;
+    box-shadow: 0 4px 18px #ddd3e5;
+  }
+  h2 { color: #9476ad; }
+  .item {
+    display: grid;
+    grid-template-columns: 1fr 120px;
+    gap: 12px;
+    align-items: center;
+    margin: 12px 0;
+  }
+  input {
+    padding: 10px;
+    border: 1px solid #dfd3e8;
+    border-radius: 9px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .total {
+    background: #f3edf8;
+    padding: 14px;
+    border-radius: 12px;
+    margin: 18px 0;
+    font-weight: bold;
+  }
+  canvas { max-height: 350px; }
+  button {
+    background: #a88bbb;
+    color: white;
+    border: 0;
+    border-radius: 9px;
+    padding: 11px 16px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>♡ Financial Planner</h2>
+  <p>Atualize seus gastos e acompanhe sua distribuição financeira.</p>
 
+  <div id="categories"></div>
+
+  <div class="total">
+    Total: <span id="total">R$ 0,00</span>
+  </div>
+
+  <canvas id="myChart"></canvas>
+
+  <p style="font-size:12px;color:#999">
+    Os valores são atualizados automaticamente.
+  </p>
+</div>
+
+<script>
+const names = [
+  "Comida",
+  "Roupa e maquiagem",
+  "Estudos",
+  "Investimento",
+  "Conta fixa"
+];
+
+const colors = [
+  "#E8B8C8",
+  "#C8B8E8",
+  "#A9C7E8",
+  "#A9D8C5",
+  "#E8D39D"
+];
+
+const categories = document.getElementById("categories");
+
+names.forEach((name, i) => {
+  categories.innerHTML += `
+    <div class="item">
+      <label>${name}</label>
+      <input type="number" min="0" step="0.01"
+        placeholder="R$ 0,00"
+        id="value${i}" oninput="updateChart()">
+    </div>
+  `;
+});
+
+const ctx = document.getElementById("myChart");
+
+const chart = new Chart(ctx, {
+  type: "pie",
+  data: {
+    labels: names,
+    datasets: [{
+      data: [0, 0, 0, 0, 0],
+      backgroundColor: colors,
+      borderWidth: 2,
+      borderColor: "#ffffff"
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: {
+        position: "bottom"
+      }
+    }
+  }
+});
+
+function updateChart() {
+  let values = names.map((_, i) => {
+    return Number(document.getElementById("value" + i).value) || 0;
+  });
+
+  const total = values.reduce((a, b) => a + b, 0);
+
+  document.getElementById("total").textContent =
+    total.toLocaleString("pt-BR", {
+      style: "currency",
+      currency: "BRL"
+    });
+
+  chart.data.datasets[0].data = values;
+  chart.update();
+}
+</script>
+</body>
+</html>

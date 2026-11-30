@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Financial Planner</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 <style>
   body {
     font-family: Arial, sans-serif;
@@ -12,6 +13,7 @@
     color: #554b60;
     padding: 20px;
   }
+
   .container {
     max-width: 650px;
     margin: auto;
@@ -20,7 +22,11 @@
     border-radius: 18px;
     box-shadow: 0 4px 18px #ddd3e5;
   }
-  h2 { color: #9476ad; }
+
+  h2 {
+    color: #9476ad;
+  }
+
   .item {
     display: grid;
     grid-template-columns: 1fr 120px;
@@ -28,6 +34,7 @@
     align-items: center;
     margin: 12px 0;
   }
+
   input {
     padding: 10px;
     border: 1px solid #dfd3e8;
@@ -35,6 +42,7 @@
     width: 100%;
     box-sizing: border-box;
   }
+
   .total {
     background: #f3edf8;
     padding: 14px;
@@ -42,7 +50,11 @@
     margin: 18px 0;
     font-weight: bold;
   }
-  canvas { max-height: 350px; }
+
+  canvas {
+    max-height: 350px;
+  }
+
   button {
     background: #a88bbb;
     color: white;
@@ -52,6 +64,7 @@
     cursor: pointer;
     margin-top: 12px;
   }
+
   .saved {
     font-size: 12px;
     color: #8c7a9b;
@@ -59,10 +72,16 @@
   }
 </style>
 </head>
+
 <body>
+
 <div class="container">
+
   <h2>♡ Financial Planner</h2>
-  <p>Atualize seus gastos e acompanhe sua distribuição financeira.</p>
+
+  <p>
+    Atualize seus gastos e acompanhe sua distribuição financeira.
+  </p>
 
   <div id="categories"></div>
 
@@ -72,14 +91,20 @@
 
   <canvas id="myChart"></canvas>
 
-  <div class="saved" id="saved">Dados salvos automaticamente ♡</div>
+  <div class="saved" id="saved">
+    Dados salvos automaticamente ♡
+  </div>
 
-  <button onclick="resetData()">Limpar valores</button>
+  <button onclick="resetData()">
+    Limpar valores
+  </button>
+
 </div>
 
 <script>
+
 const names = [
-  "Comida",
+  "Passeios",
   "Roupa e maquiagem",
   "Estudos",
   "Investimento",
@@ -101,7 +126,9 @@ const categories = document.getElementById("categories");
 // Recuperar dados salvos
 function loadData() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    return JSON.parse(
+      localStorage.getItem(STORAGE_KEY)
+    ) || {};
   } catch {
     return {};
   }
@@ -111,24 +138,35 @@ const savedData = loadData();
 
 // Criar campos
 names.forEach((name, i) => {
+
   categories.innerHTML += `
     <div class="item">
       <label>${name}</label>
-      <input type="number" min="0" step="0.01"
+
+      <input
+        type="number"
+        min="0"
+        step="0.01"
         placeholder="R$ 0,00"
         id="value${i}"
         value="${savedData[i] ?? ""}"
-        oninput="updateChart()">
+        oninput="updateChart()"
+      >
     </div>
   `;
+
 });
 
+// Criar gráfico
 const ctx = document.getElementById("myChart");
 
 const chart = new Chart(ctx, {
+
   type: "pie",
+
   data: {
     labels: names,
+
     datasets: [{
       data: [0, 0, 0, 0, 0],
       backgroundColor: colors,
@@ -136,43 +174,65 @@ const chart = new Chart(ctx, {
       borderColor: "#ffffff"
     }]
   },
+
   options: {
     responsive: true,
+
     plugins: {
       legend: {
         position: "bottom"
       },
+
       tooltip: {
         callbacks: {
           label: function(context) {
+
             const value = context.raw || 0;
+
             return context.label + ": " +
               value.toLocaleString("pt-BR", {
                 style: "currency",
                 currency: "BRL"
               });
+
           }
         }
       }
     }
   }
+
 });
 
 // Atualizar e salvar
 function updateChart() {
+
   let values = names.map((_, i) => {
-    return Number(document.getElementById("value" + i).value) || 0;
+
+    return Number(
+      document.getElementById("value" + i).value
+    ) || 0;
+
   });
 
   // Salvar no navegador
   const dataToSave = {};
+
   values.forEach((value, i) => {
-    dataToSave[i] = document.getElementById("value" + i).value;
+
+    dataToSave[i] =
+      document.getElementById("value" + i).value;
+
   });
 
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(dataToSave)
+  );
 
-  const total = values.reduce((a, b) => a + b, 0);
+  // Calcular total
+  const total = values.reduce(
+    (a, b) => a + b, 0
+  );
 
   document.getElementById("total").textContent =
     total.toLocaleString("pt-BR", {
@@ -180,26 +240,40 @@ function updateChart() {
       currency: "BRL"
     });
 
+  // Atualizar gráfico
   chart.data.datasets[0].data = values;
   chart.update();
 
   document.getElementById("saved").textContent =
     "Salvo automaticamente ♡";
+
 }
 
-// Limpar
+// Limpar valores
 function resetData() {
-  if (confirm("Deseja realmente apagar todos os valores?")) {
+
+  if (
+    confirm("Deseja realmente apagar todos os valores?")
+  ) {
+
     localStorage.removeItem(STORAGE_KEY);
+
     names.forEach((_, i) => {
+
       document.getElementById("value" + i).value = "";
+
     });
+
     updateChart();
+
   }
+
 }
 
-// Mostrar dados previamente salvos
+// Carregar dados anteriores
 updateChart();
+
 </script>
+
 </body>
 </html>
